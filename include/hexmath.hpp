@@ -10,6 +10,8 @@
 #include <algorithm>
 #include <queue>
 
+#include "geometry.hpp"
+
 namespace HexMath
 {
   inline const std::vector<std::vector<int>> axial_direction_vectors = {{1, 0}, {1, -1}, {0, -1}, {-1, 0}, {-1, 1}, {0, 1}};
@@ -46,7 +48,7 @@ namespace HexMath
     }
 
     // Check if hexes are the same
-    inline bool operator==(Hex const& compare_hex) const
+    inline bool operator==(Hex const &compare_hex) const
     {
       if (compare_hex[0] == coords[0] && compare_hex[1] == coords[1])
       {
@@ -59,21 +61,22 @@ namespace HexMath
     int coords[2]{0, 0};
   };
 
-  // This functor tells the unordered_map below how to hash a Hex object. 
+  // This functor tells the unordered_map below how to hash a Hex object.
   // Since Hex is a custom class, the unordered_map will not know how to hash it.
   // Why am I using an unordered_map and not just a map? The unordered map is faster
   // because it will first store things in a bucket (hash) then use the standard ==
   // lookup to find the key within that bucket. Apparently, maps are O(log(n)) and
   // unordered_maps are O(1).
-  struct HexHash {
-    size_t operator()(Hex const& hex) const
+  struct HexHash
+  {
+    size_t operator()(Hex const &hex) const
     {
       // Our hash function for a hex is based on the only identifying information we
       // actually have: its q an r coordinates. We take the q coordinate and shift it
       // 32 bits, so now the first 32 bits are zeros. Then we inclusive OR it with the
       // r coordinate, which is in the bottom 32 bits. This effectively merges the two
       // 32 bit q and r values into a single 64 bit number.
-      // Assumptions are that q and r are not larger than 32 bits and that we are 
+      // Assumptions are that q and r are not larger than 32 bits and that we are
       // compiling a 64 bit executable.
       return ((size_t)hex[0] << 32 | (size_t)hex[1]);
     }
@@ -212,13 +215,52 @@ namespace HexMath
     std::vector<Hex> result;
     result.reserve(visited.size());
     int idx = 0;
-    for (const auto& hex : visited)
+    for (const auto &hex : visited)
     {
       result.push_back(hex);
       idx++;
     }
 
     return result;
+  }
+
+  inline bool has_LOS(const Hex &source_hex, const Hex &target_hex, float size, std::vector<Hex> obstacles)
+  {
+    std::vector<float> source_WCS{0, 0};
+    std::vector<float> target_WCS{0, 0};
+    std::vector<float> obstacle_WCS{0, 0};
+    std::vector<float> obstacle_c1_WCS{0, 0};
+    std::vector<float> obstacle_c2_WCS{0, 0};
+
+    HexMath::HEX2WCS(source_WCS, size, source_hex);
+    HexMath::HEX2WCS(target_WCS, size, target_hex);
+
+    // For each obstacle
+    for (int hex_idx = 0; hex_idx < obstacles.size(); hex_idx++)
+    {
+      // For each obstacle corner
+      for (int obstacle_corner_idx = 0; obstacle_corner_idx < 6; obstacle_corner_idx++)
+      {
+        // Get index of next corner point
+        int next_obstacle_corner_idx = obstacle_corner_idx + 1;
+        if (next_obstacle_corner_idx > 5)
+        {
+          next_obstacle_corner_idx = 0;
+        }
+
+        HexMath::HEX2WCS(obstacle_WCS, size, obstacles[hex_idx]);
+
+        // Get obstacle corner and next obstacle corner point
+        HexMath::hex_corner_WCS(obstacle_c1_WCS, obstacle_WCS, size, obstacle_corner_idx);
+        HexMath::hex_corner_WCS(obstacle_c2_WCS, obstacle_WCS, size, next_obstacle_corner_idx);
+
+        if (Geometry::intersect(source_WCS, target_WCS, obstacle_c1_WCS, obstacle_c2_WCS))
+        {
+          return false;
+        }
+      }
+    }
+    return true;
   }
 
   class Node
@@ -237,7 +279,7 @@ namespace HexMath
   // This functor tells the priority_queue how to compare hexes
   struct NodeCompare
   {
-    bool operator()(const Node& n1, const Node& n2)
+    bool operator()(const Node &n1, const Node &n2)
     {
       return n1.cost() > n2.cost();
     }
@@ -249,7 +291,7 @@ namespace HexMath
     std::priority_queue<Node, std::vector<Node>, NodeCompare> fringes;
     // We also store the fringes in a map since we can't search through a priority_queue.
     // We need to be able to see if a Hex is already in the queue so we don't duplicate it.
-    std::unordered_map<Hex, float, HexHash> fringes_map;  
+    std::unordered_map<Hex, float, HexHash> fringes_map;
     std::vector<Node> checked;
 
     bool found_path{false};
@@ -309,7 +351,7 @@ namespace HexMath
     while (true)
     {
       path.push_back(current_node.previous);
-      
+
       if (current_node.previous == start)
       {
         break;
