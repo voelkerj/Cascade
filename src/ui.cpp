@@ -1,4 +1,5 @@
 #include "../include/ui.hpp"
+#include "../include/mouse.hpp"
 #include "../include/game.hpp"
 #include "../include/events.hpp"
 
