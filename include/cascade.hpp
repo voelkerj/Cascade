@@ -4,7 +4,7 @@
 #include "game.hpp"
 #include "components.hpp"
 #include "system.hpp"
-#include "inputs.hpp"
+#include "keyboard.hpp"
 #include "cascade_math.hpp"
 #include "hexmath.hpp"
 #include "events.hpp"

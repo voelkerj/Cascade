@@ -5,13 +5,9 @@
 #include <concepts>
 #include <bitset>
 
-#include "../external/entt/entt.hpp"
-#include "system.hpp"
-#include "inputs.hpp"
-#include "components.hpp"
 #include "scene.hpp"
-#include "hexmath.hpp"
 
+#include "../external/entt/entt.hpp"
 #include "../external/SDL/include/SDL3/SDL.h"
 #include "../external/SDL_ttf/include/SDL3_ttf/SDL_ttf.h"
 
@@ -20,8 +16,8 @@ namespace Cascade
   class Game
   {
   public:
-    Game() : m_inputs(*this) {};
-    ~Game(){};
+    Game() {};
+    ~Game() {};
 
     void Run();
     void Quit();
@@ -191,16 +187,6 @@ namespace Cascade
 
     void UpdateUIAnimations();
 
-    void UpdateInputEvents();
-    bool WasPressed(const SDL_Scancode &key) { return m_inputs.WasPressed(key); };
-    bool WasPressed(entt::entity entity, int mouse_button); // mouse_button: 0 = left, 1 = middle, 2 = right
-    bool WasReleased(const SDL_Scancode &key) { return m_inputs.WasReleased(key); };
-    bool IsHeld(const SDL_Scancode &key) { return m_inputs.IsHeld(key); };
-    std::vector<float> GetMouseCoords(){return m_inputs.GetMouseCoords(); };
-    bool LeftClick() {return m_inputs.m_left_click; };
-    bool MiddleClick() {return m_inputs.m_middle_click; };
-    bool RightClick() {return m_inputs.m_right_click; };
-
     void AddActiveScene(std::string scene_name);
     void RemoveActiveScene(std::string scene_name);
     void SceneEnd() {m_scene_ending_needed = true;};
@@ -229,7 +215,6 @@ namespace Cascade
     void EnforceFPS();
 
     // Inputs
-    Inputs m_inputs;
     SDL_Event m_event;
 
     // Scenes

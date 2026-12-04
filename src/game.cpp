@@ -10,6 +10,11 @@
 #include "hexmath.hpp"
 #include "../include/events.hpp"
 
+#include "system.hpp"
+#include "keyboard.hpp"
+#include "mouse.hpp"
+#include "ui.hpp"
+
 void Cascade::Game::Run()
 {
   // Initialize SDL
@@ -19,9 +24,13 @@ void Cascade::Game::Run()
   // Initialize SLD_ttf
   TTF_Init();
 
-  AddSystem<Graphics>("graphics", 100000);
-  AddSystem<Audio>("audio", 99999);
+  AddSystem<Mouse>("mouse", -100);
+  AddSystem<Keyboard>("keyboard", -99);
+  AddSystem<UI>("ui", -98);
+  
   AddSystem<Events>("events", 99998);
+  AddSystem<Audio>("audio", 99999);
+  AddSystem<Graphics>("graphics", 100000);
 
   while (Continue())
   {
@@ -683,9 +692,6 @@ void Cascade::Game::StartFrame()
 
   m_frame_start_ticks = SDL_GetTicks();
   SDL_RenderClear(GetSystem<Graphics>("graphics")->GetRenderer());
-
-  m_inputs.StartFrame(m_entt_registry, GetScreenWidth(), GetScreenHeight());
-  UpdateInputEvents();
 }
 
 void Cascade::Game::EndFrame()
@@ -733,27 +739,6 @@ void Cascade::Game::EnforceFPS()
 void Cascade::Game::UpdateUIAnimations()
 {
   GetSystem<Graphics>("graphics")->UpdateUIAnimations(m_entt_registry);
-}
-
-void Cascade::Game::UpdateInputEvents()
-{
-  while (SDL_PollEvent(&m_event))
-  {
-    if (m_event.type == SDL_EVENT_KEY_DOWN || m_event.type == SDL_EVENT_KEY_UP)
-    {
-      m_inputs.HandleKeyboardEvent(m_event);
-    }
-    else if (m_event.type == SDL_EVENT_MOUSE_BUTTON_DOWN || m_event.type == SDL_EVENT_MOUSE_BUTTON_UP)
-    {
-      m_inputs.HandleMouseEvent(m_event, m_entt_registry, GetScreenWidth(), GetScreenHeight());
-    }
-  }
-}
-
-bool Cascade::Game::WasPressed(entt::entity entity, int mouse_button)
-{
-  UIElement& ui_element = m_entt_registry.get<UIElement>(entity);
-  return ui_element.click_type[mouse_button];
 }
 
 void Cascade::Game::AddActiveScene(std::string scene_name)
