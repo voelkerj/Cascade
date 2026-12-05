@@ -3,7 +3,6 @@
 
 #include <iostream>
 #include <concepts>
-#include <bitset>
 
 #include "scene.hpp"
 
@@ -125,9 +124,6 @@ namespace Cascade
       return dynamic_cast<T *>(m_scenes[scene_name].get());
     }
         
-    void UpdateCollider(entt::entity entity);
-    std::bitset<4> GetAABBCollisions(entt::entity entity_1);
-
     void StartFrame();
     void EndFrame();
 

@@ -5,7 +5,6 @@
 
 namespace Cascade
 {
-  // Graphics System
   class Graphics : public System
   {
   public:
