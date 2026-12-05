@@ -14,6 +14,8 @@
 #include "keyboard.hpp"
 #include "mouse.hpp"
 #include "ui.hpp"
+#include "audio.hpp"
+#include "graphics.hpp"
 
 void Cascade::Game::Run()
 {
@@ -59,11 +61,6 @@ void Cascade::Game::DestroyEntity(entt::entity entity)
 void Cascade::Game::DestroyAllEntities()
 {
   m_entt_registry.clear();
-}
-
-void Cascade::Game::LoadSpriteSheet(std::string sheet_name, std::string sheet_path)
-{
-  GetSystem<Graphics>("graphics")->LoadSpriteSheet(sheet_name, sheet_path);
 }
 
 std::vector<std::vector<int>> Cascade::Game::ReadTileFile(std::string tile_file)
@@ -154,7 +151,7 @@ void Cascade::Game::LoadTileLayer(std::string tile_file, int tile_size, std::str
         // If animation for this tile does not already exist, create it
         if (!GetSystem<Graphics>("graphics")->AnimationExists(animation_name))
         {
-          CreateAnimation(animation_name, sprite_sheet_name, 0);
+          GetSystem<Graphics>("graphics")->CreateAnimation(animation_name, sprite_sheet_name, 0);
 
           // Determine X and Y coordinates of tile on sprite sheet
           int sheet_width_in_tiles = sheet_width / tile_size;
@@ -163,7 +160,7 @@ void Cascade::Game::LoadTileLayer(std::string tile_file, int tile_size, std::str
           int tile_row = floor(tiles[row][col] / sheet_width_in_tiles);
           int tile_col = tiles[row][col] - sheet_width_in_tiles * tile_row;
 
-          AddFrame(animation_name, (tile_col)*tile_size, (tile_row)*tile_size, tile_size, tile_size);
+         GetSystem<Graphics>("graphics")-> AddFrame(animation_name, (tile_col)*tile_size, (tile_row)*tile_size, tile_size, tile_size);
         }
 
         SDL_Texture *source_sprite_sheet = GetSystem<Graphics>("graphics")->GetSpriteSheet(sprite_sheet_name);
@@ -190,11 +187,11 @@ void Cascade::Game::LoadTileLayer(std::string tile_file, int tile_size, std::str
   GetSystem<Graphics>("graphics")->StoreSpriteSheet(tile_layer_filename, tile_texture);
 
   // Use it as an animation for the tile_layer entity
-  CreateAnimation(tile_layer_filename, tile_layer_filename, 0);
+  GetSystem<Graphics>("graphics")->CreateAnimation(tile_layer_filename, tile_layer_filename, 0);
   GetSystem<Graphics>("graphics")->GetSpriteSheetSize(tile_layer_filename, sheet_width, sheet_height);
-  AddFrame(tile_layer_filename, 0, 0, sheet_width, sheet_height);
-  SetCurrentAnimation(tile_layer, tile_layer_filename, 0);
-  SetLayer(tile_layer, drawing_layer);
+  GetSystem<Graphics>("graphics")->AddFrame(tile_layer_filename, 0, 0, sheet_width, sheet_height);
+  GetSystem<Graphics>("graphics")->SetCurrentAnimation(tile_layer, tile_layer_filename, 0);
+  GetSystem<Graphics>("graphics")->SetLayer(tile_layer, drawing_layer);
 
   State tile_layer_state;
   tile_layer_state.X = sheet_width / 2 - tile_size / 2;
@@ -267,13 +264,13 @@ void Cascade::Game::LoadHexTileLayer(std::string tile_file, int tile_size, std::
         // If animation for this tile does not already exist, create it
         if (!GetSystem<Graphics>("graphics")->AnimationExists(animation_name))
         {
-          CreateAnimation(animation_name, sprite_sheet_name, 0);
+          GetSystem<Graphics>("graphics")->CreateAnimation(animation_name, sprite_sheet_name, 0);
 
           // Determine X and Y coordinates of tile on sprite sheet
           int tile_row = floor(tiles[row][col] / sheet_width_in_tiles);
           int tile_col = tiles[row][col] - sheet_width_in_tiles * tile_row;
 
-          AddFrame(animation_name, (tile_col) * tile_size, (tile_row) * tile_size, tile_size, tile_size);
+          GetSystem<Graphics>("graphics")->AddFrame(animation_name, (tile_col) * tile_size, (tile_row) * tile_size, tile_size, tile_size);
         }
 
         SDL_Texture *source_sprite_sheet = GetSystem<Graphics>("graphics")->GetSpriteSheet(sprite_sheet_name);
@@ -302,11 +299,11 @@ void Cascade::Game::LoadHexTileLayer(std::string tile_file, int tile_size, std::
   GetSystem<Graphics>("graphics")->StoreSpriteSheet(tile_layer_filename, tile_texture);
 
   // Use it as an animation for the tile_layer entity
-  CreateAnimation(tile_layer_filename, tile_layer_filename, 0);
+  GetSystem<Graphics>("graphics")->CreateAnimation(tile_layer_filename, tile_layer_filename, 0);
   GetSystem<Graphics>("graphics")->GetSpriteSheetSize(tile_layer_filename, sheet_width, sheet_height);
-  AddFrame(tile_layer_filename, 0, 0, sheet_width, sheet_height);
-  SetCurrentAnimation(tile_layer, tile_layer_filename, 0);
-  SetLayer(tile_layer, drawing_layer);
+  GetSystem<Graphics>("graphics")->AddFrame(tile_layer_filename, 0, 0, sheet_width, sheet_height);
+  GetSystem<Graphics>("graphics")->SetCurrentAnimation(tile_layer, tile_layer_filename, 0);
+  GetSystem<Graphics>("graphics")->SetLayer(tile_layer, drawing_layer);
 
   State tile_layer_state;
   tile_layer_state.X = sheet_width / 2 - hex_size;
@@ -436,29 +433,12 @@ std::vector<HexMath::Hex> Cascade::Game::GetObstacleHexes(std::string tile_file,
   return obstacle_hexes;
 }
 
-void Cascade::Game::CreateAnimation(std::string animation_name, std::string sheet_name, int update_interval)
+void Cascade::Game::SortDrawingLayers()
 {
-  GetSystem<Graphics>("graphics")->CreateAnimation(animation_name, sheet_name, update_interval);
-}
-
-void Cascade::Game::AddFrame(std::string animation_name, int x, int y, int w, int h)
-{
-  GetSystem<Graphics>("graphics")->AddFrame(animation_name, x, y, w, h);
-}
-
-void Cascade::Game::SetAnimationOffset(std::string animation_name, int dx, int dy)
-{
-  GetSystem<Graphics>("graphics")->SetAnimationOffset(animation_name, dx, dy);
-}
-
-void Cascade::Game::SetCurrentAnimation(entt::entity entity, std::string animation_name, int end_behavior)
-{
-  GetSystem<Graphics>("graphics")->SetCurrentAnimation(m_entt_registry, entity, animation_name, end_behavior);
-}
-
-std::string Cascade::Game::GetCurrentAnimation(entt::entity entity)
-{
-  return GetSystem<Graphics>("graphics")->GetCurrentAnimation(m_entt_registry, entity);
+  // Sort registry by layer
+  // Higher layers are drawn first. Lower layers will be drawn on top of higher ones.
+  m_entt_registry.sort<DrawingState>([](const DrawingState &a, const DrawingState &b)
+                                     { return a.layer > b.layer; });
 }
 
 void Cascade::Game::SetColor(entt::entity entity, Cascade::Color color)
@@ -532,56 +512,6 @@ void Cascade::Game::SetClickAnimation(entt::entity button, std::string animation
 
   std::cerr << "Cannot set click animation, not a UI element!\n";
   exit(1);
-}
-
-void Cascade::Game::LoadSound(std::string sound_name, std::string sound_path)
-{
-  GetSystem<Audio>("audio")->LoadSound(sound_name, sound_path);
-}
-
-void Cascade::Game::PlaySound(std::string sound_name, bool loop_sound)
-{
-  GetSystem<Audio>("audio")->PlaySound(sound_name, loop_sound);
-}
-
-void Cascade::Game::SetFrequencyRatio(std::string sound_name, float ratio)
-{
-  GetSystem<Audio>("audio")->SetFrequencyRatio(sound_name, ratio);
-}
-
-bool Cascade::Game::IsSoundPlaying(std::string sound_name)
-{
-  return GetSystem<Audio>("audio")->IsSoundPlaying(sound_name);
-}
-
-void Cascade::Game::StopSound(std::string sound_name)
-{
-  GetSystem<Audio>("audio")->StopSound(sound_name);
-}
-
-void Cascade::Game::StopAllSounds()
-{
-  GetSystem<Audio>("audio")->StopAllSounds();
-}
-
-void Cascade::Game::LoadFont(std::string font_name, std::string font_path, float font_size)
-{
-  GetSystem<Graphics>("graphics")->LoadFont(font_name, font_path,font_size);
-}
-
-void Cascade::Game::WriteText(std::string text, std::string font_name, float position[2], Cascade::Color color, int layer)
-{
-  GetSystem<Graphics>("graphics")->WriteText(text, font_name, position, color, layer);
-}
-
-void Cascade::Game::SetCameraZoom(float zoom)
-{
-  GetSystem<Graphics>("graphics")->SetCameraZoom(zoom);
-}
-
-void Cascade::Game::SetCameraPosition(const std::vector<float> &position)
-{
-  GetSystem<Graphics>("graphics")->SetCameraPosition(position);
 }
 
 void Cascade::Game::UpdateCollider(entt::entity entity)
@@ -734,11 +664,6 @@ void Cascade::Game::EnforceFPS()
     SDL_Delay((1.0 / m_fps) - elapsed_time);
     elapsed_time = 1.0 / m_fps;
   }
-}
-
-void Cascade::Game::UpdateUIAnimations()
-{
-  GetSystem<Graphics>("graphics")->UpdateUIAnimations(m_entt_registry);
 }
 
 void Cascade::Game::AddActiveScene(std::string scene_name)

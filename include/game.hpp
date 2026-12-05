@@ -125,21 +125,12 @@ namespace Cascade
       return dynamic_cast<T *>(m_scenes[scene_name].get());
     }
 
-    void LoadSpriteSheet(std::string sheet_name, std::string sheet_path);
     std::vector<std::vector<int>> ReadTileFile(std::string tile_file);
     std::string ExtractTileLayerName(const std::string tile_file);
     void LoadTileLayer(std::string tile_file, int tile_size, std::string sprite_sheet_name, int drawing_layer);
     void LoadHexTileLayer(std::string tile_file, int tile_size, std::string sprite_sheet_name, int drawing_layer);
-    void SetViewAngle(float view_angle) { GetSystem<Graphics>("graphics")->SetViewAngle(view_angle); };
-    float GetViewAngle() { return GetSystem<Graphics>("graphics")->GetViewAngle(); };
     void SetColliderTiles(std::string tile_file, int tile_width, std::vector<int> collider_tiles);
     std::vector<HexMath::Hex> GetObstacleHexes(std::string tile_file, std::vector<int> obstacle_hexes);
-    void CreateAnimation(std::string animation_name, std::string sheet_name, int update_interval);
-    void SetAnimationOffset(std::string animation_name, int dx, int dy);
-    void AddFrame(std::string animation_name, int x, int y, int w, int h);
-    void SetCurrentAnimation(entt::entity entity, std::string animation_name, int end_behavior);
-    std::string GetCurrentAnimation(entt::entity entity);
-    void SetLayer(entt::entity entity, int layer){ GetSystem<Graphics>("graphics")->SetLayer(m_entt_registry, entity, layer); };
     void SortDrawingLayers();
     void SetColor(entt::entity entity, Cascade::Color color);
     void FlipHorizontal(entt::entity entity);
@@ -147,45 +138,15 @@ namespace Cascade
     void ResetFlipHorizontal(entt::entity entity);
     void ResetFlipVertical(entt::entity entity);
     void ResetColor(entt::entity entity);
-    void SetDrawColliders(bool draw_colliders) { GetSystem<Graphics>("graphics")->SetDrawColliders(draw_colliders); }; 
-    void DrawLineWCS(float a[2], float b[2], Cascade::Color color) { GetSystem<Graphics>("graphics")->DrawLineWCS(a, b, color); };
-    void DrawLineWCS(std::vector<float> a, std::vector<float> b, Cascade::Color color) { GetSystem<Graphics>("graphics")->DrawLineWCS(a, b, color); };
-    void DrawCircleWCS(const std::vector<float> center, const float radius, Cascade::Color color) { GetSystem<Graphics>("graphics")->DrawCircleWCS(center, radius, color); };
-
+    
     void SetHoverAnimation(entt::entity button, std::string animation_name);
     void SetClickAnimation(entt::entity button, std::string animation_name);
-
-    void LoadSound(std::string sound_name, std::string sound_path);
-    void PlaySound(std::string sound_name, bool loop_sound);
-    void SetFrequencyRatio(std::string sound_name, float ratio);
-    bool IsSoundPlaying(std::string sound_name);
-    void StopSound(std::string sound_name);
-    void StopAllSounds();
-
-    void LoadFont(std::string font_name, std::string font_path, float font_size);
-    void WriteText(std::string text, std::string font_name, float position[2], Cascade::Color color, int layer);
-
-    float GetCameraZoom() { return GetSystem<Graphics>("graphics")->GetCameraZoom(); };
-    void SetCameraZoom(float zoom);
-    void SetCameraPosition(const std::vector<float> &position);
-    std::vector<float> GetCameraPosition() {return GetSystem<Graphics>("graphics")->GetCameraPosition(); };
-
-    // Coordinate Conversions
-    std::vector<float> PCS2WCS(std::vector<float> &pos_PCS) {return GetSystem<Graphics>("graphics")->PCS2WCS(pos_PCS); };
-    std::vector<float> WCS2PCS(std::vector<float> &pos_WCS) {return GetSystem<Graphics>("graphics")->WCS2PCS(pos_WCS); };
-    std::vector<float> PCS2SDL(std::vector<float> &pos_PCS) {return GetSystem<Graphics>("graphics")->PCS2SDL(pos_PCS); };
-    std::vector<float> SDL2PCS(std::vector<float> &pos_SDL) {return GetSystem<Graphics>("graphics")->SDL2PCS(pos_SDL); };
 
     void UpdateCollider(entt::entity entity);
     std::bitset<4> GetAABBCollisions(entt::entity entity_1);
 
-    int GetScreenWidth(){return GetSystem<Graphics>("graphics")->GetScreenWidth();};
-    int GetScreenHeight(){return GetSystem<Graphics>("graphics")->GetScreenHeight();};
-
     void StartFrame();
     void EndFrame();
-
-    void UpdateUIAnimations();
 
     void AddActiveScene(std::string scene_name);
     void RemoveActiveScene(std::string scene_name);
@@ -213,9 +174,6 @@ namespace Cascade
     Uint32 m_frame_start_ticks{0};
     Uint32 m_frame_end_ticks{1};
     void EnforceFPS();
-
-    // Inputs
-    SDL_Event m_event;
 
     // Scenes
     std::map<std::string, std::unique_ptr<Scene>> m_scenes; // don't access directly, use GetScene()

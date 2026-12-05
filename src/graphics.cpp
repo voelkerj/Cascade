@@ -1,10 +1,8 @@
-#include <iostream>
-
-#include "../include/system.hpp"
+#include <numbers>
+#include <cmath>
+#include "../include/graphics.hpp"
 #include "../include/game.hpp"
-#include "../include/components.hpp"
 
-// Graphics System
 void Cascade::Graphics::Load()
 {
   // Initialize Window
@@ -33,23 +31,21 @@ void Cascade::Graphics::Cleanup()
 
 void Cascade::Graphics::Update()
 {
-  entt::registry &registry = m_game.GetRegistry();
-
   // Update all drawing states
   // this MUST happen before calling CalculateDestinations()
-  auto view = registry.view<DrawingState>();
+  auto view = m_game.GetRegistry().view<DrawingState>();
   for (auto [entity, drawing_state] : view.each())
   {
     UpdateDrawingState(drawing_state);
   }
 
-  UpdateUIAnimations(registry);
-  CalculateDestinations(registry);
-  DrawEntities(registry);
+  UpdateUIAnimations();
+  CalculateDestinations();
+  DrawEntities();
   
   if (m_draw_colliders)
   {
-    DrawColliders(registry);
+    DrawColliders();
   }
 
   for (int line_idx = 0; line_idx < line_segment_starts.size(); line_idx++)
@@ -135,23 +131,13 @@ void Cascade::Graphics::SetAnimationOffset(std::string animation_name, int dx, i
   m_animations[animation_name].offset[1] = dy;
 }
 
-void Cascade::Graphics::SetLayer(entt::registry &registry, entt::entity entity, int layer)
+void Cascade::Graphics::SetLayer(entt::entity entity, int layer)
 {
-  if (auto drawing_state = registry.try_get<DrawingState>(entity))
+  if (auto drawing_state = m_game.GetRegistry().try_get<DrawingState>(entity))
   {
     drawing_state->layer = layer;
     return;
   }
-}
-
-void Cascade::Game::SortDrawingLayers()
-{
-  // Sort registry by layer
-  // Higher layers are drawn first. Lower layers will be drawn on top of higher ones.
-  m_entt_registry.sort<DrawingState>([](const DrawingState &a, const DrawingState &b)
-  {
-  return a.layer > b.layer;
-  });
 }
 
 void Cascade::Graphics::SetDrawColliders(bool draw_colliders)
@@ -159,7 +145,7 @@ void Cascade::Graphics::SetDrawColliders(bool draw_colliders)
   m_draw_colliders = draw_colliders;
 }
 
-void Cascade::Graphics::SetCurrentAnimation(entt::registry &registry, entt::entity entity, std::string animation_name, int end_behavior)
+void Cascade::Graphics::SetCurrentAnimation(entt::entity entity, std::string animation_name, int end_behavior)
 {
   // First check if this is a valid animation name
   if (!AnimationExists(animation_name))
@@ -168,7 +154,7 @@ void Cascade::Graphics::SetCurrentAnimation(entt::registry &registry, entt::enti
     exit(1);
   }
 
-  if (auto drawing_state = registry.try_get<DrawingState>(entity))
+  if (auto drawing_state = m_game.GetRegistry().try_get<DrawingState>(entity))
   {
     drawing_state->animation_name = animation_name;
 
@@ -196,12 +182,12 @@ void Cascade::Graphics::SetCurrentAnimation(entt::registry &registry, entt::enti
   new_drawing_state.animation_name = animation_name;
   new_drawing_state.default_animation_name = animation_name;
 
-  registry.emplace<DrawingState>(entity, new_drawing_state);
+  m_game.GetRegistry().emplace<DrawingState>(entity, new_drawing_state);
 }
 
-std::string Cascade::Graphics::GetCurrentAnimation(entt::registry &registry, entt::entity entity)
+std::string Cascade::Graphics::GetCurrentAnimation(entt::entity entity)
 {
-  if (auto drawing_state = registry.try_get<DrawingState>(entity))
+  if (auto drawing_state = m_game.GetRegistry().try_get<DrawingState>(entity))
   {
     return drawing_state->animation_name;
   }
@@ -263,13 +249,13 @@ int Cascade::Graphics::GetScreenHeight()
 std::vector<float> Cascade::Graphics::WCS2uWCS(std::vector<float> &pos_WCS)
 {
   return {pos_WCS[0],
-          pos_WCS[1] * (float)cos(GetViewAngle() * (M_PI / 180.0))};
+          pos_WCS[1] * (float)cos(GetViewAngle() * (std::numbers::pi / 180.0))};
 }
 
 std::vector<float> Cascade::Graphics::uWCS2WCS(std::vector<float> &pos_uWCS)
 {
   return {pos_uWCS[0],
-          pos_uWCS[1] / (float)cos(GetViewAngle() * (M_PI / 180.0))};
+          pos_uWCS[1] / (float)cos(GetViewAngle() * (std::numbers::pi / 180.0))};
 }
 
 std::vector<float> Cascade::Graphics::PCS2WCS(std::vector<float> &pos_PCS)
@@ -300,7 +286,7 @@ std::vector<float> Cascade::Graphics::SDL2PCS(std::vector<float> &pos_SDL)
           GetScreenHeight() / 2 - pos_SDL[1]};
 }
 
-void Cascade::Graphics::CalculateDestinations(entt::registry &registry)
+void Cascade::Graphics::CalculateDestinations()
 {
   SDL_FRect clipping_rect;
   std::vector<float> point_WCS;
@@ -308,7 +294,7 @@ void Cascade::Graphics::CalculateDestinations(entt::registry &registry)
   std::vector<float> point_SDL;
 
   // World Entities
-  auto view = registry.view<DrawingState, const State>();
+  auto view = m_game.GetRegistry().view<DrawingState, const State>();
 
   for (auto [entity, drawing_state, state] : view.each())
   {
@@ -328,20 +314,20 @@ void Cascade::Graphics::CalculateDestinations(entt::registry &registry)
     drawing_state.destination_rect.h = clipping_rect.h * state.ScaleY * m_camera.zoom;
 
     // if entity is a tiltable
-    if (registry.all_of<Tiltable>(entity))
+    if (m_game.GetRegistry().all_of<Tiltable>(entity))
     {
       // Adjust Y coordinate by half on required compression
-      drawing_state.destination_rect.y += (drawing_state.destination_rect.h - drawing_state.destination_rect.h * (float)cos(m_view_angle * (M_PI / 180.0))) / 2;
+      drawing_state.destination_rect.y += (drawing_state.destination_rect.h - drawing_state.destination_rect.h * (float)cos(m_view_angle * (std::numbers::pi / 180.0))) / 2;
 
       // Compress height
-      drawing_state.destination_rect.h *= cos(m_view_angle * (M_PI / 180.0));
+      drawing_state.destination_rect.h *= cos(m_view_angle * (std::numbers::pi / 180.0));
     }
 
     drawing_state.angle = -state.Angle;
   }
 
   // UI Entities
-  auto view2 = registry.view<DrawingState, UIElement>();
+  auto view2 = m_game.GetRegistry().view<DrawingState, UIElement>();
 
   for (auto [entity, drawing_state, ui_element] : view2.each())
   {
@@ -386,11 +372,11 @@ void Cascade::Graphics::CalculateDestinations(entt::registry &registry)
   }
 }
 
-void Cascade::Graphics::DrawEntities(entt::registry &registry)
+void Cascade::Graphics::DrawEntities()
 {
   SDL_FRect clipping_rect;
 
-  auto view = registry.view<DrawingState>();
+  auto view = m_game.GetRegistry().view<DrawingState>();
 
   for (auto [entity, drawing_state] : view.each())
   {
@@ -406,11 +392,11 @@ void Cascade::Graphics::DrawEntities(entt::registry &registry)
   }
 }
 
-void Cascade::Graphics::DrawColliders(entt::registry &registry)
+void Cascade::Graphics::DrawColliders()
 {
   Cascade::Color color(255, 0, 255, 255);
 
-  auto view = registry.view<const NonRotatingCollider, State>();
+  auto view = m_game.GetRegistry().view<const NonRotatingCollider, State>();
 
   for (auto [entity, collider, state] : view.each())
   {
@@ -486,19 +472,19 @@ void Cascade::Graphics::DrawCircleWCS(const std::vector<float> center, const flo
 {
   for (int theta = 0; theta < 360; theta += 10)
   {
-    std::vector<float> start{radius * static_cast<float>(cos(theta * (M_PI / 180))) + center[0], 
-                             radius * static_cast<float>(sin(theta * (M_PI / 180))) + center[1]};
+    std::vector<float> start{radius * static_cast<float>(cos(theta * (std::numbers::pi / 180))) + center[0], 
+                             radius * static_cast<float>(sin(theta * (std::numbers::pi / 180))) + center[1]};
 
-    std::vector<float> end{radius * static_cast<float>(cos((theta - 10) * (M_PI / 180))) + center[0], 
-                           radius * static_cast<float>(sin((theta - 10) * (M_PI / 180))) + center[1]};
+    std::vector<float> end{radius * static_cast<float>(cos((theta - 10) * (std::numbers::pi / 180))) + center[0], 
+                           radius * static_cast<float>(sin((theta - 10) * (std::numbers::pi / 180))) + center[1]};
 
     DrawLineWCS(start, end, color);
   }
 }
 
-void Cascade::Graphics::UpdateUIAnimations(entt::registry &registry)
+void Cascade::Graphics::UpdateUIAnimations()
 {
-  auto view = registry.view<UIElement>();
+  auto view = m_game.GetRegistry().view<UIElement>();
 
   for (auto [entity, ui_element] : view.each())
   {
@@ -508,7 +494,7 @@ void Cascade::Graphics::UpdateUIAnimations(entt::registry &registry)
          ui_element.click_type[2]) && !ui_element.click_animation.empty())
     {
       ui_element.hover_animation_triggered = false;
-      SetCurrentAnimation(registry, entity, ui_element.click_animation, 1);
+      SetCurrentAnimation(entity, ui_element.click_animation, 1);
       ui_element.click_animation_done = false;
       continue;
     }
@@ -516,7 +502,7 @@ void Cascade::Graphics::UpdateUIAnimations(entt::registry &registry)
     // Hover: Loop the hover animation while the pointer is inside the button
     if (ui_element.click_animation_done && ui_element.hover && !ui_element.hover_animation_triggered && !ui_element.hover_animation.empty())
     {
-      SetCurrentAnimation(registry, entity, ui_element.hover_animation, 0);
+      SetCurrentAnimation(entity, ui_element.hover_animation, 0);
       ui_element.hover_animation_triggered = true;
     }
     else if (!ui_element.hover)
@@ -524,10 +510,10 @@ void Cascade::Graphics::UpdateUIAnimations(entt::registry &registry)
       // Revert to the default animation when the pointer leaves
       if (ui_element.hover_animation_triggered)
       {
-        auto drawing_state = registry.try_get<DrawingState>(entity);
+        auto drawing_state = m_game.GetRegistry().try_get<DrawingState>(entity);
         if (drawing_state && !drawing_state->default_animation_name.empty())
         {
-          SetCurrentAnimation(registry, entity, drawing_state->default_animation_name, 0);
+          SetCurrentAnimation(entity, drawing_state->default_animation_name, 0);
         }
       }
       ui_element.hover_animation_triggered = false;
@@ -556,8 +542,8 @@ void Cascade::Graphics::WriteText(std::string text, std::string font_name, float
 
   StoreSpriteSheet(text, text_texture);
 
-  m_game.CreateAnimation(text, text, 1);
-  m_game.AddFrame(text, 0, 0, text_surface->w, text_surface->h);
+  CreateAnimation(text, text, 1);
+  AddFrame(text, 0, 0, text_surface->w, text_surface->h);
 
   Cascade::UIElement text_ui;
   text_ui.position[0] = position[0];
@@ -568,119 +554,9 @@ void Cascade::Graphics::WriteText(std::string text, std::string font_name, float
   SDL_DestroySurface(text_surface);
 
   entt::entity text_entity = m_game.CreateEntity();
-  m_game.SetCurrentAnimation(text_entity, text, 0);
+  SetCurrentAnimation(text_entity, text, 0);
 
   m_game.AddComponent(text_entity, text_ui);
 
-  m_game.SetLayer(text_entity, layer);
-}
-
-// Audio System
-void Cascade::Audio::Load()
-{
-  m_audio_device = SDL_OpenAudioDevice(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, NULL);
-
-  if (m_audio_device == 0)
-  {
-    std::cerr << "Unable to open audio device: " << SDL_GetError();
-    exit(1);
-  }
-}
-
-void Cascade::Audio::Update()
-{
-  for (auto& pair : m_sounds)
-  {
-    if (pair.second->play == true)
-    {
-      // There are 2 types of sounds: single and looping
-      if (!pair.second->loop_sound)
-      {
-        // Single Sound
-        // Play the sound once, reset the play value
-        SDL_PutAudioStreamData(pair.second->stream, pair.second->wav_data, (int)pair.second->wav_data_length);
-        pair.second->play = false;
-      } else {
-        // Looping Sound
-        // If audio stream contains less than the length of this sound, add a copy of it to the stream
-        // Do not reset the play value
-        if (SDL_GetAudioStreamQueued(pair.second->stream) < (int)pair.second->wav_data_length)
-        {
-          SDL_PutAudioStreamData(pair.second->stream, pair.second->wav_data, (int)pair.second->wav_data_length);
-        }
-      }
-    }
-  }
-}
-
-void Cascade::Audio::Cleanup()
-{
-  SDL_CloseAudioDevice(m_audio_device);
-  for (auto& pair : m_sounds)
-  {
-    if (pair.second->stream)
-    {
-      SDL_DestroyAudioStream(pair.second->stream);
-    }
-
-    SDL_free(pair.second->wav_data);
-  }
-}
-
-void Cascade::Audio::LoadSound(std::string sound_name, std::string sound_path)
-{
-  std::unique_ptr<Cascade::Sound> sound = std::make_unique<Sound>();
-
-  SDL_AudioSpec spec;
-
-  if(!SDL_LoadWAV(sound_path.c_str(), &spec, &sound->wav_data, &sound->wav_data_length))
-  {
-    std::cerr << "Unable to load .wav file: " << SDL_GetError();
-    exit(1);
-  }
-
-  sound->stream = SDL_CreateAudioStream(&spec, NULL);
-  SDL_BindAudioStream(m_audio_device, sound->stream);
-
-  m_sounds[sound_name] = std::move(sound);
-}
-
-void Cascade::Audio::PlaySound(std::string sound_name, bool loop_sound)
-{
-  m_sounds[sound_name]->play = true;
-  m_sounds[sound_name]->loop_sound = loop_sound;
-}
-
-void Cascade::Audio::SetFrequencyRatio(std::string sound_name, float ratio)
-{
-  if (ratio < 0.01 || ratio > 100)
-  {
-    std::cerr << sound_name << ": Sound frequency ratio must be between 0.1 and 100\n";
-    exit(1);
-  }
-
-  SDL_SetAudioStreamFrequencyRatio(m_sounds[sound_name]->stream, ratio);
-}
-
-bool Cascade::Audio::IsSoundPlaying(std::string sound_name) 
-{
-  if (SDL_GetAudioStreamAvailable(m_sounds[sound_name]->stream) > 0)
-  {
-    return true;
-  }
-  return false;
-}
-
-void Cascade::Audio::StopSound(std::string sound_name)
-{
-  SDL_ClearAudioStream(m_sounds[sound_name]->stream);
-  m_sounds[sound_name]->play = false;
-}
-
-void Cascade::Audio::StopAllSounds()
-{
-  for (auto& pair : m_sounds)
-  {
-    StopSound(pair.first);
-  }
+  SetLayer(text_entity, layer);
 }
