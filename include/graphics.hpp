@@ -40,6 +40,16 @@ namespace Cascade
     int GetScreenWidth();
     int GetScreenHeight();
 
+    void SortDrawingLayers();
+
+    void SetColor(entt::entity entity, Cascade::Color color);
+    void ResetColor(entt::entity entity);
+
+    void FlipHorizontal(entt::entity entity);
+    void FlipVertical(entt::entity entity);
+    void ResetFlipHorizontal(entt::entity entity);
+    void ResetFlipVertical(entt::entity entity);
+    
     // Coordinate Conversions
     std::vector<float> WCS2uWCS(std::vector<float> &pos_WCS);
     std::vector<float> uWCS2WCS(std::vector<float> &pos_uWCS);
@@ -60,6 +70,13 @@ namespace Cascade
 
     void LoadFont(std::string font_name, std::string font_path, float font_size);
     void WriteText(std::string text, std::string font_name, float position[2], Cascade::Color color, int layer);
+
+    std::vector<std::vector<int>> ReadTileFile(std::string tile_file);
+    std::string ExtractTileLayerName(const std::string tile_file);
+    void LoadTileLayer(std::string tile_file, int tile_size, std::string sprite_sheet_name, int drawing_layer);
+    void LoadHexTileLayer(std::string tile_file, int tile_size, std::string sprite_sheet_name, int drawing_layer);
+    void SetColliderTiles(std::string tile_file, int tile_width, std::vector<int> collider_tiles);
+    std::vector<HexMath::Hex> GetObstacleHexes(std::string tile_file, std::vector<int> obstacle_hexes);
 
     SDL_Renderer *GetRenderer() { return m_renderer; };
     SDL_Window *GetWindow() { return m_window; };

@@ -124,24 +124,7 @@ namespace Cascade
     {
       return dynamic_cast<T *>(m_scenes[scene_name].get());
     }
-
-    std::vector<std::vector<int>> ReadTileFile(std::string tile_file);
-    std::string ExtractTileLayerName(const std::string tile_file);
-    void LoadTileLayer(std::string tile_file, int tile_size, std::string sprite_sheet_name, int drawing_layer);
-    void LoadHexTileLayer(std::string tile_file, int tile_size, std::string sprite_sheet_name, int drawing_layer);
-    void SetColliderTiles(std::string tile_file, int tile_width, std::vector<int> collider_tiles);
-    std::vector<HexMath::Hex> GetObstacleHexes(std::string tile_file, std::vector<int> obstacle_hexes);
-    void SortDrawingLayers();
-    void SetColor(entt::entity entity, Cascade::Color color);
-    void FlipHorizontal(entt::entity entity);
-    void FlipVertical(entt::entity entity);
-    void ResetFlipHorizontal(entt::entity entity);
-    void ResetFlipVertical(entt::entity entity);
-    void ResetColor(entt::entity entity);
-    
-    void SetHoverAnimation(entt::entity button, std::string animation_name);
-    void SetClickAnimation(entt::entity button, std::string animation_name);
-
+        
     void UpdateCollider(entt::entity entity);
     std::bitset<4> GetAABBCollisions(entt::entity entity_1);
 
