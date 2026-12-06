@@ -14,17 +14,17 @@ void Cascade::Game::Run()
   TTF_Init();
 
   // First Systems to run
-  AddSystem<Mouse>("mouse", -100);
-  AddSystem<Keyboard>("keyboard", -99);
-  AddSystem<UI>("ui", -98);
-  AddSystem<Physics>("physics", -97);
+  AddSystem<Mouse>(-100);
+  AddSystem<Keyboard>(-99);
+  AddSystem<UI>(-98);
+  AddSystem<Physics>(-97);
 
   // Gap for user systems
   
   // Last systems to run
-  AddSystem<Events>("events", 101);
-  AddSystem<Audio>("audio", 102);
-  AddSystem<Graphics>("graphics", 103);
+  AddSystem<Events>(101);
+  AddSystem<Audio>(102);
+  AddSystem<Graphics>(103);
   
   while (Continue())
   {

@@ -93,7 +93,7 @@ std::bitset<4> Cascade::Physics::GetAABBCollisions(entt::entity entity_1)
 
 std::vector<HexMath::Hex> Cascade::Physics::GetObstacleHexes(std::string tile_file, std::vector<int> obstacle_hexes_types)
 {
-  std::vector<std::vector<int>> tiles = m_game.GetSystem<Graphics>("graphics")->ReadTileFile(tile_file);
+  std::vector<std::vector<int>> tiles = m_game.GetSystem<Graphics>()->ReadTileFile(tile_file);
 
   std::vector<HexMath::Hex> obstacle_hexes;
 

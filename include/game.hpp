@@ -2,7 +2,7 @@
 #define CASCADE_GAME_H
 
 #include <iostream>
-#include <concepts>
+#include <typeindex>
 
 #include "scene.hpp"
 
@@ -67,53 +67,72 @@ namespace Cascade
     }
 
     template <typename T>
-    T *GetSystem(std::string system_name)
+    T *GetSystem()
     {
-      return dynamic_cast<T *>(m_systems[system_name].get());
+      if (!m_systems.contains(typeid(T)))
+      {
+        std::cerr << typeid(T).name() << " is not a currently registered system\n";
+        exit(1);
+      }
+
+      return dynamic_cast<T *>(m_systems[typeid(T)].get());
     }
 
     struct CompareSystemPriority {
       Game& m_game;
-      bool operator()(const std::string& a, const std::string& b) const {
-        return m_game.m_systems[a]->m_priority < m_game.m_systems[b]->m_priority;
+      bool operator()(const std::type_index& a, const std::type_index& b) const {
+        return m_game.m_systems.at(a)->m_priority < m_game.m_systems.at(b)->m_priority;
       }
     };
 
-    // TODO: Upgrade to use concepts to check base class at compile time
     template <typename T, typename... Args>
-    void AddSystem(std::string system_name, int priority, Args... args)
+    void AddSystem(int priority, Args... args)
     {
       if (!std::is_base_of<System, T>::value)
       {
-        std::cerr << system_name << " must derive from System class.\n";
+        std::cerr << typeid(T).name() << " must derive from System class.\n";
         exit(1);
       }
 
-      auto new_system = m_systems.emplace(system_name, std::make_unique<T>(*this, std::forward<Args>(args)...));
-      m_systems[system_name]->m_priority = priority;
+      if (m_systems.contains(typeid(T)))
+      {
+        std::cerr << "Only one instance of " << typeid(T).name() << " system allowed\n";
+        exit(1);
+      }
 
-      m_system_update_order.push_back(system_name);
+      auto new_system = m_systems.emplace(typeid(T), std::make_unique<T>(*this, std::forward<Args>(args)...));
+      m_systems[typeid(T)]->m_priority = priority;
+
+      m_system_update_order.push_back(typeid(T));
       std::sort(m_system_update_order.begin(), m_system_update_order.end(), CompareSystemPriority{*this});
 
       new_system.first->second->Load(); // Call the system's load function
     }
 
-    // TODO: Upgrade to use concepts to check base class at compile time
-    template <typename T, typename... Args>
-    void RemoveSystem(std::string system_name, Args... args)
+    template <typename T>
+    void RemoveSystem()
     {
       if (!std::is_base_of<System, T>::value)
       {
-        std::cerr << system_name << " must derive from System class.\n";
+        std::cerr << typeid(T).name() << " must derive from System class.\n";
+        exit(1);
+      }
+
+      if (!m_systems.contains(typeid(T)))
+      {
+        std::cerr << typeid(T).name() << " is not a currently registered system\n";
         exit(1);
       }
 
       // Call system's cleanup function
-      T* system = GetSystem<T>(system_name);
+      T* system = GetSystem<T>();
       system->Cleanup();
 
       // Erase from map
-      m_systems.erase(system_name);
+      m_systems.erase(typeid(T));
+
+      // Erase from update order
+      m_system_update_order.erase(std::remove(m_system_update_order.begin(), m_system_update_order.end(), typeid(T)), m_system_update_order.end());
     }
 
     template <typename T, typename... Args>
@@ -140,8 +159,8 @@ namespace Cascade
 
     // ECS
     entt::registry m_entt_registry;
-    std::map<std::string, std::unique_ptr<System>> m_systems;
-    std::vector<std::string> m_system_update_order;
+    std::unordered_map<std::type_index, std::unique_ptr<System>> m_systems;
+    std::vector<std::type_index> m_system_update_order;
 
     // SDL Stuff
     std::string m_base_path;

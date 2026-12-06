@@ -4,9 +4,9 @@
 
 void Cascade::Mouse::Load()
 {
-  m_game.GetSystem<Cascade::Events>("events")->AddEvent("left_click");
-  m_game.GetSystem<Cascade::Events>("events")->AddEvent("right_click");
-  m_game.GetSystem<Cascade::Events>("events")->AddEvent("middle_click");
+  m_game.GetSystem<Cascade::Events>()->AddEvent("left_click");
+  m_game.GetSystem<Cascade::Events>()->AddEvent("right_click");
+  m_game.GetSystem<Cascade::Events>()->AddEvent("middle_click");
 }
 void Cascade::Mouse::Update()
 {
@@ -44,34 +44,33 @@ void Cascade::Mouse::HandleMouseEvent(SDL_Event event)
 
   if (event.type == SDL_EVENT_MOUSE_BUTTON_UP)
   {
+    m_current_ticks = SDL_GetTicks();
+
     if (event.button.button == SDL_BUTTON_LEFT)
     {
       m_left_down = false;
-      m_current_ticks = SDL_GetTicks();
 
       if (m_last_down_ticks[0] - m_current_ticks >= m_click_delay[0])
       {
-        m_game.GetSystem<Events>("events")->TriggerEvent("left_click");
+        m_game.GetSystem<Events>()->TriggerEvent("left_click");
       }
     }
     if (event.button.button == SDL_BUTTON_MIDDLE)
     {
       m_middle_down = false;
-      m_current_ticks = SDL_GetTicks();
 
       if (m_last_down_ticks[1] - m_current_ticks >= m_click_delay[1])
       {
-        m_game.GetSystem<Events>("events")->TriggerEvent("middle_click");
+        m_game.GetSystem<Events>()->TriggerEvent("middle_click");
       }
     }
     if (event.button.button == SDL_BUTTON_RIGHT)
     {
       m_right_down = false;
-      m_current_ticks = SDL_GetTicks();
 
       if (m_last_down_ticks[2] - m_current_ticks >= m_click_delay[2])
       {
-        m_game.GetSystem<Events>("events")->TriggerEvent("right_click");
+        m_game.GetSystem<Events>()->TriggerEvent("right_click");
       }
     }
   }

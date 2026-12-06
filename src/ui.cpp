@@ -10,33 +10,33 @@ void Cascade::UI::Update()
 
   for (auto [entity, ui_element] : view.each())
   {
-    if (MouseWithinUIElement(ui_element, m_game.GetSystem<Graphics>("graphics")->GetScreenWidth(), m_game.GetSystem<Graphics>("graphics")->GetScreenHeight()))
-    {
-      // Reset from previous frame
-      ui_element.click_type[0] = false;
-      ui_element.click_type[1] = false;
-      ui_element.click_type[2] = false;
+    // Reset from previous frame
+    ui_element.click_type[0] = false;
+    ui_element.click_type[1] = false;
+    ui_element.click_type[2] = false;
 
+    if (MouseWithinUIElement(ui_element, m_game.GetSystem<Graphics>()->GetScreenWidth(), m_game.GetSystem<Graphics>()->GetScreenHeight()))
+    {
       // Hover is true
       ui_element.hover = true;
 
       // Check clicks
-      if (!m_game.GetSystem<Events>("events")->IsResolved("left_click"))
+      if (!m_game.GetSystem<Events>()->IsResolved("left_click"))
       {
         ui_element.click_type[0] = true;
-        m_game.GetSystem<Events>("events")->ResolveEvent("left_click");
+        m_game.GetSystem<Events>()->ResolveEvent("left_click");
       }
 
-      if (!m_game.GetSystem<Events>("events")->IsResolved("middle_click"))
+      if (!m_game.GetSystem<Events>()->IsResolved("middle_click"))
       {
         ui_element.click_type[1] = true;
-        m_game.GetSystem<Events>("events")->ResolveEvent("middle_click");
+        m_game.GetSystem<Events>()->ResolveEvent("middle_click");
       }
 
-      if (!m_game.GetSystem<Events>("events")->IsResolved("right_click"))
+      if (!m_game.GetSystem<Events>()->IsResolved("right_click"))
       {
         ui_element.click_type[2] = true;
-        m_game.GetSystem<Events>("events")->ResolveEvent("right_click");
+        m_game.GetSystem<Events>()->ResolveEvent("right_click");
       }
     }    
   }
@@ -44,7 +44,7 @@ void Cascade::UI::Update()
 
 bool Cascade::UI::MouseWithinUIElement(UIElement ui_element, int screen_width, int screen_height)
 {
-  std::vector<float> mouse_coords = m_game.GetSystem<Mouse>("mouse")->GetMouseCoords();
+  std::vector<float> mouse_coords = m_game.GetSystem<Mouse>()->GetMouseCoords();
 
   if (!ui_element.use_WCS)
   {
@@ -56,8 +56,8 @@ bool Cascade::UI::MouseWithinUIElement(UIElement ui_element, int screen_width, i
   else
   {
     std::vector<float> point_WCS = {ui_element.position[0], ui_element.position[1]};
-    std::vector<float> point_PCS = m_game.GetSystem<Graphics>("graphics")->WCS2PCS(point_WCS);
-    std::vector<float> point_SDL = m_game.GetSystem<Graphics>("graphics")->PCS2SDL(point_PCS);
+    std::vector<float> point_PCS = m_game.GetSystem<Graphics>()->WCS2PCS(point_WCS);
+    std::vector<float> point_SDL = m_game.GetSystem<Graphics>()->PCS2SDL(point_PCS);
 
     return (mouse_coords[0] >= point_SDL[0]) &&
            (mouse_coords[0] <= point_SDL[0] + ui_element.size[0]) &&
