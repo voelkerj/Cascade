@@ -15,10 +15,7 @@ namespace Cascade
     void Cleanup() override {};
 
     bool WasClicked(entt::entity, int mouse_button);
-
-    void SetHoverAnimation(entt::entity button, std::string animation_name);
-    void SetClickAnimation(entt::entity button, std::string animation_name);
-  
+ 
   private:
     bool MouseWithinUIElement(UIElement ui_element, int screen_width, int screen_height);
   };

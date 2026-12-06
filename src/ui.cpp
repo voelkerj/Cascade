@@ -71,27 +71,3 @@ bool Cascade::UI::WasClicked(entt::entity entity, int mouse_button)
   UIElement& ui_element = m_game.GetRegistry().get<UIElement>(entity);
   return ui_element.click_type[mouse_button];
 }
-
-void Cascade::UI::SetHoverAnimation(entt::entity button, std::string animation_name)
-{
-  if (auto ui_element = m_game.GetRegistry().try_get<UIElement>(button))
-  {
-    ui_element->hover_animation = animation_name;
-    return;
-  }
-
-  std::cerr << "Cannot set hover animation, not a UI element!\n";
-  exit(1);
-}
-
-void Cascade::UI::SetClickAnimation(entt::entity button, std::string animation_name)
-{
-  if (auto ui_element = m_game.GetRegistry().try_get<UIElement>(button))
-  {
-    ui_element->click_animation = animation_name;
-    return;
-  }
-
-  std::cerr << "Cannot set click animation, not a UI element!\n";
-  exit(1);
-}

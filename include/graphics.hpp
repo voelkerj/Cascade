@@ -46,6 +46,9 @@ namespace Cascade
     void SetCurrentAnimation(entt::entity entity, std::string animation_name, int end_behavior);
     std::string GetCurrentAnimation(entt::entity entity);
 
+    void SetHoverAnimation(entt::entity button, std::string animation_name);
+    void SetClickAnimation(entt::entity button, std::string animation_name);
+
     float GetCameraZoom() { return m_camera.zoom; };
     void SetCameraZoom(float zoom);
     void SetCameraPosition(const std::vector<float> &position);

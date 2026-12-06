@@ -200,6 +200,30 @@ std::string Cascade::Graphics::GetCurrentAnimation(entt::entity entity)
   return "";
 }
 
+void Cascade::Graphics::SetHoverAnimation(entt::entity button, std::string animation_name)
+{
+  if (auto ui_element = m_game.GetRegistry().try_get<UIElement>(button))
+  {
+    ui_element->hover_animation = animation_name;
+    return;
+  }
+
+  std::cerr << "Cannot set hover animation, not a UI element!\n";
+  exit(1);
+}
+
+void Cascade::Graphics::SetClickAnimation(entt::entity button, std::string animation_name)
+{
+  if (auto ui_element = m_game.GetRegistry().try_get<UIElement>(button))
+  {
+    ui_element->click_animation = animation_name;
+    return;
+  }
+
+  std::cerr << "Cannot set click animation, not a UI element!\n";
+  exit(1);
+}
+
 void Cascade::Graphics::SetCameraZoom(float zoom)
 {
   if (zoom > 0)
