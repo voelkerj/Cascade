@@ -3,12 +3,16 @@ cmake_minimum_required(VERSION 3.25.1)
 project(Cascade)
 
 add_library(Cascade STATIC
-${CMAKE_CURRENT_SOURCE_DIR}/src/game.cpp
-${CMAKE_CURRENT_SOURCE_DIR}/src/scene.cpp
-${CMAKE_CURRENT_SOURCE_DIR}/src/inputs.cpp
-${CMAKE_CURRENT_SOURCE_DIR}/src/system.cpp
+${CMAKE_CURRENT_SOURCE_DIR}/src/audio.cpp
 ${CMAKE_CURRENT_SOURCE_DIR}/src/cascade_math.cpp
-${CMAKE_CURRENT_SOURCE_DIR}/src/events.cpp)
+${CMAKE_CURRENT_SOURCE_DIR}/src/events.cpp
+${CMAKE_CURRENT_SOURCE_DIR}/src/game.cpp
+${CMAKE_CURRENT_SOURCE_DIR}/src/graphics.cpp
+${CMAKE_CURRENT_SOURCE_DIR}/src/keyboard.cpp
+${CMAKE_CURRENT_SOURCE_DIR}/src/mouse.cpp
+${CMAKE_CURRENT_SOURCE_DIR}/src/physics.cpp
+${CMAKE_CURRENT_SOURCE_DIR}/src/scene.cpp
+${CMAKE_CURRENT_SOURCE_DIR}/src/ui.cpp)
 
 target_compile_features(Cascade PUBLIC cxx_std_20)
 
