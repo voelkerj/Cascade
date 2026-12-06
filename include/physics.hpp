@@ -4,6 +4,7 @@
 #include <bitset>
 
 #include "system.hpp"
+#include "hexmath.hpp"
 
 namespace Cascade
 {
@@ -18,6 +19,8 @@ namespace Cascade
 
     void UpdateCollider(entt::entity entity);
     std::bitset<4> GetAABBCollisions(entt::entity entity_1);
+
+    std::vector<HexMath::Hex> GetObstacleHexes(std::string tile_file, std::vector<int> obstacle_hexes);
   };
 }
 

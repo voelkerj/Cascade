@@ -29,22 +29,6 @@ namespace Cascade
     protected:
     Cascade::Game &m_game;
   };
-
-  struct Camera
-  {
-    // Unrotated World Coordinates X & Y of Camera's origin point (center of screen)
-    std::vector<float> pos_uWCS{0, 0};
-    float zoom{1}; // Camera zoom factor. Ratio of pixels per world unit.
-  };
-
-  // Shared, read-only animation definition
-  struct Animation
-  {
-    int update_interval; // milliseconds
-    std::vector<SDL_FRect> frames;
-    std::string sprite_sheet;
-    int offset[2]{0, 0};
-  };
 }
 
 #endif

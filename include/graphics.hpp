@@ -5,6 +5,21 @@
 
 namespace Cascade
 {
+  struct Camera
+  {
+    // Unrotated World Coordinates X & Y of Camera's origin point (center of screen)
+    std::vector<float> pos_uWCS{0, 0};
+    float zoom{1}; // Camera zoom factor. Ratio of pixels per world unit.
+  };
+
+  struct Animation
+  {
+    int update_interval; // milliseconds
+    std::vector<SDL_FRect> frames;
+    std::string sprite_sheet;
+    int offset[2]{0, 0};
+  };
+
   class Graphics : public System
   {
   public:
@@ -75,16 +90,11 @@ namespace Cascade
     void LoadTileLayer(std::string tile_file, int tile_size, std::string sprite_sheet_name, int drawing_layer);
     void LoadHexTileLayer(std::string tile_file, int tile_size, std::string sprite_sheet_name, int drawing_layer);
     void SetColliderTiles(std::string tile_file, int tile_width, std::vector<int> collider_tiles);
-    std::vector<HexMath::Hex> GetObstacleHexes(std::string tile_file, std::vector<int> obstacle_hexes);
-
-    SDL_Renderer *GetRenderer() { return m_renderer; };
-    SDL_Window *GetWindow() { return m_window; };
 
   private:
     SDL_Window *m_window;
     SDL_Renderer *m_renderer;
     Camera m_camera;
-    // float m_scale[2]; // X & Y scale
     std::map<std::string, SDL_Texture *> m_sprite_sheets;
     std::unordered_map<std::string, Animation> m_animations;
     bool m_draw_colliders{false};

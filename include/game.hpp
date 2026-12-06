@@ -22,11 +22,21 @@ namespace Cascade
     void Quit();
     bool Continue(){return m_continue;};
 
+    void StartFrame();
+    void EndFrame();
+
     entt::entity CreateEntity();
     void DestroyEntity(entt::entity entity);
     void DestroyAllEntities();
 
+    void AddActiveScene(std::string scene_name);
+    void RemoveActiveScene(std::string scene_name);
+    void SceneEnd() {m_scene_ending_needed = true;};
+
     entt::registry& GetRegistry(){return m_entt_registry;};
+    std::string GetBasePath() { return m_base_path; };
+
+    void SetFPS(int fps) {m_fps = fps; };
 
     template <typename T>
     void AddComponent(entt::entity entity, T component_data)
@@ -124,17 +134,6 @@ namespace Cascade
       return dynamic_cast<T *>(m_scenes[scene_name].get());
     }
         
-    void StartFrame();
-    void EndFrame();
-
-    void AddActiveScene(std::string scene_name);
-    void RemoveActiveScene(std::string scene_name);
-    void SceneEnd() {m_scene_ending_needed = true;};
-
-    std::string GetBasePath() { return m_base_path; };
-
-    void SetFPS(int fps) {m_fps = fps; };
-
   private:
     // Flow Control
     bool m_continue{true}; // true = continue running game, false = end game

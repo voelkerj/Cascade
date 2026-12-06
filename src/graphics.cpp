@@ -34,6 +34,8 @@ void Cascade::Graphics::Cleanup()
 
 void Cascade::Graphics::Update()
 {
+  SDL_RenderClear(m_renderer);
+
   // Update all drawing states
   // this MUST happen before calling CalculateDestinations()
   auto view = m_game.GetRegistry().view<DrawingState>();
@@ -682,10 +684,8 @@ void Cascade::Graphics::LoadTileLayer(std::string tile_file, int tile_size, std:
   // Set up temporary render target (texture) to draw the tiles to
   // This is done for efficiency purposes. Instead of having each drawable tile as a seperate entity that must be 
   // individually re-drawn every frame, we blit them all to a single texture that is drawn a single time every frame.
-  SDL_Renderer *renderer = GetRenderer();
-  SDL_Window *window = GetWindow();
-  SDL_Texture *tile_texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_TARGET, tiles[0].size() * tile_size, tiles.size() * tile_size);
-  SDL_SetRenderTarget(renderer, tile_texture);
+  SDL_Texture *tile_texture = SDL_CreateTexture(m_renderer, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_TARGET, tiles[0].size() * tile_size, tiles.size() * tile_size);
+  SDL_SetRenderTarget(m_renderer, tile_texture);
 
   for (int row = 0; row < tiles.size(); row++)
   {
@@ -713,7 +713,7 @@ void Cascade::Graphics::LoadTileLayer(std::string tile_file, int tile_size, std:
 
           // Determine X and Y coordinates of tile on sprite sheet
           int sheet_width_in_tiles = sheet_width / tile_size;
-          int sheet_height_in_tiles = sheet_height / tile_size;
+          // int sheet_height_in_tiles = sheet_height / tile_size;
 
           int tile_row = floor(tiles[row][col] / sheet_width_in_tiles);
           int tile_col = tiles[row][col] - sheet_width_in_tiles * tile_row;
@@ -729,7 +729,7 @@ void Cascade::Graphics::LoadTileLayer(std::string tile_file, int tile_size, std:
         destination.w = tile_size;
         destination.h = tile_size;
 
-        SDL_RenderTextureRotated(renderer, source_sprite_sheet, &frame, &destination, 0, NULL, SDL_FLIP_NONE);
+        SDL_RenderTextureRotated(m_renderer, source_sprite_sheet, &frame, &destination, 0, NULL, SDL_FLIP_NONE);
       }
     }
   }
@@ -757,7 +757,7 @@ void Cascade::Graphics::LoadTileLayer(std::string tile_file, int tile_size, std:
   m_game.AddComponent(tile_layer, tile_layer_state);
 
   // Return rendering back to the window
-  SDL_SetRenderTarget(renderer, NULL);
+  SDL_SetRenderTarget(m_renderer, NULL);
 }
 
 void Cascade::Graphics::LoadHexTileLayer(std::string tile_file, int tile_size, std::string sprite_sheet_name, int drawing_layer)
@@ -775,22 +775,20 @@ void Cascade::Graphics::LoadHexTileLayer(std::string tile_file, int tile_size, s
   std::vector<int> hex_coords{0, 0};
   float hex_size = tile_size / 2.0;
   float hex_width = hex_size * SQRT_3;
-  float vert_spacing = 1.5 * hex_size;
+  // float vert_spacing = 1.5 * hex_size;
   int sheet_width_in_tiles = sheet_width / hex_width;
-  int sheet_height_in_tiles = sheet_height / tile_size;
+  // int sheet_height_in_tiles = sheet_height / tile_size;
 
   // Set up temporary render target (texture) to draw the tiles to
   // This is done for efficiency purposes. Instead of having each drawable tile as a seperate entity that must be 
   // individually re-drawn every frame, we blit them all to a single texture.
-  SDL_Renderer *renderer = GetRenderer();
-  SDL_Window *window = GetWindow();
 
   // Determine size of texture
   int texture_width = tiles[0].size() * tile_size;
   int texture_height = tiles.size() * tile_size;
 
-  SDL_Texture *tile_texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_TARGET, texture_width, texture_height);
-  SDL_SetRenderTarget(renderer, tile_texture);
+  SDL_Texture *tile_texture = SDL_CreateTexture(m_renderer, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_TARGET, texture_width, texture_height);
+  SDL_SetRenderTarget(m_renderer, tile_texture);
 
   for (int row = 0; row < tiles.size(); row++)
   {
@@ -841,7 +839,7 @@ void Cascade::Graphics::LoadHexTileLayer(std::string tile_file, int tile_size, s
         destination.w = tile_size;
         destination.h = tile_size;
 
-        SDL_RenderTextureRotated(renderer, source_sprite_sheet, &frame, &destination, 0, NULL, SDL_FLIP_NONE);
+        SDL_RenderTextureRotated(m_renderer, source_sprite_sheet, &frame, &destination, 0, NULL, SDL_FLIP_NONE);
       }
     }
   }
@@ -869,7 +867,7 @@ void Cascade::Graphics::LoadHexTileLayer(std::string tile_file, int tile_size, s
   m_game.AddComponent(tile_layer, tile_layer_state);
 
   // Return rendering back to the window
-  SDL_SetRenderTarget(renderer, NULL);
+  SDL_SetRenderTarget(m_renderer, NULL);
 }
 
 void Cascade::Graphics::SetColliderTiles(std::string tile_file, int tile_size, std::vector<int> collider_tiles)
@@ -956,37 +954,4 @@ void Cascade::Graphics::SetColliderTiles(std::string tile_file, int tile_size, s
       }
     }
   }
-}
-
-std::vector<HexMath::Hex> Cascade::Graphics::GetObstacleHexes(std::string tile_file, std::vector<int> obstacle_hexes_types)
-{
-  std::vector<std::vector<int>> tiles = ReadTileFile(tile_file);
-
-  std::vector<HexMath::Hex> obstacle_hexes;
-
-  std::vector<int> hex_coords{0, 0};
-
-  for (int row = 0; row < tiles.size(); row++)
-  {
-    for (int col = 0; col < tiles[row].size(); col++)
-    {
-      // Check if this tile value is in the obstacle_hexes vector
-      auto it = std::find(obstacle_hexes_types.begin(), obstacle_hexes_types.end(), tiles[row][col]);
-      
-      // If it is, add this hex to the obstacle hex coords vector
-      if (it != obstacle_hexes_types.end())
-      {
-        // Get Axial Hex coords
-        // row and column are "offset" coords
-        hex_coords[0] = row;
-        hex_coords[1] = col;
-        HexMath::offset_oddr_to_axial(hex_coords);
-        
-        // Append axial coordinates to return vector
-        obstacle_hexes.push_back({hex_coords[0], hex_coords[1]});
-      }
-    }
-  }
-
-  return obstacle_hexes;
 }

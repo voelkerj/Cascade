@@ -1,5 +1,6 @@
 #include "../include/physics.hpp"
 #include "../include/game.hpp"
+#include "../include/graphics.hpp"
 
 void Cascade::Physics::UpdateCollider(entt::entity entity)
 {
@@ -88,4 +89,37 @@ std::bitset<4> Cascade::Physics::GetAABBCollisions(entt::entity entity_1)
   }
 
   return return_value;
+}
+
+std::vector<HexMath::Hex> Cascade::Physics::GetObstacleHexes(std::string tile_file, std::vector<int> obstacle_hexes_types)
+{
+  std::vector<std::vector<int>> tiles = m_game.GetSystem<Graphics>("graphics")->ReadTileFile(tile_file);
+
+  std::vector<HexMath::Hex> obstacle_hexes;
+
+  std::vector<int> hex_coords{0, 0};
+
+  for (int row = 0; row < tiles.size(); row++)
+  {
+    for (int col = 0; col < tiles[row].size(); col++)
+    {
+      // Check if this tile value is in the obstacle_hexes vector
+      auto it = std::find(obstacle_hexes_types.begin(), obstacle_hexes_types.end(), tiles[row][col]);
+      
+      // If it is, add this hex to the obstacle hex coords vector
+      if (it != obstacle_hexes_types.end())
+      {
+        // Get Axial Hex coords
+        // row and column are "offset" coords
+        hex_coords[0] = row;
+        hex_coords[1] = col;
+        HexMath::offset_oddr_to_axial(hex_coords);
+        
+        // Append axial coordinates to return vector
+        obstacle_hexes.push_back({hex_coords[0], hex_coords[1]});
+      }
+    }
+  }
+
+  return obstacle_hexes;
 }

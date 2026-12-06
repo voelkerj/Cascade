@@ -1,38 +1,31 @@
-#include <iostream>
-
-#include <fstream>
-#include <sstream>
-#include <cmath>
-#include <bitset>
-
-#include "game.hpp"
-#include "components.hpp"
+#include "../include/game.hpp"
+#include "../include/mouse.hpp"
+#include "../include/keyboard.hpp"
+#include "../include/ui.hpp"
+#include "../include/physics.hpp"
 #include "../include/events.hpp"
-
-#include "system.hpp"
-#include "keyboard.hpp"
-#include "mouse.hpp"
-#include "ui.hpp"
-#include "audio.hpp"
-#include "graphics.hpp"
+#include "../include/audio.hpp"
+#include "../include/graphics.hpp"
 
 void Cascade::Game::Run()
 {
-  // Initialize SDL
   SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO);
   m_base_path = SDL_GetBasePath();
-
-  // Initialize SLD_ttf
   TTF_Init();
 
+  // First Systems to run
   AddSystem<Mouse>("mouse", -100);
   AddSystem<Keyboard>("keyboard", -99);
   AddSystem<UI>("ui", -98);
-  
-  AddSystem<Events>("events", 99998);
-  AddSystem<Audio>("audio", 99999);
-  AddSystem<Graphics>("graphics", 100000);
+  AddSystem<Physics>("physics", -97);
 
+  // Gap for user systems
+  
+  // Last systems to run
+  AddSystem<Events>("events", 101);
+  AddSystem<Audio>("audio", 102);
+  AddSystem<Graphics>("graphics", 103);
+  
   while (Continue())
   {
     StartFrame();
@@ -45,21 +38,6 @@ void Cascade::Game::Quit()
   m_continue = false;
   DestroyAllEntities();
   SDL_Quit();
-}
-
-entt::entity Cascade::Game::CreateEntity()
-{
-  return m_entt_registry.create();
-}
-
-void Cascade::Game::DestroyEntity(entt::entity entity)
-{
-  m_entt_registry.destroy(entity);
-}
-
-void Cascade::Game::DestroyAllEntities()
-{
-  m_entt_registry.clear();
 }
 
 void Cascade::Game::StartFrame()
@@ -80,7 +58,6 @@ void Cascade::Game::StartFrame()
   }
 
   m_frame_start_ticks = SDL_GetTicks();
-  SDL_RenderClear(GetSystem<Graphics>("graphics")->GetRenderer());
 }
 
 void Cascade::Game::EndFrame()
@@ -112,6 +89,21 @@ void Cascade::Game::EndFrame()
 
   m_frame_end_ticks = SDL_GetTicks();
   EnforceFPS();
+}
+
+entt::entity Cascade::Game::CreateEntity()
+{
+  return m_entt_registry.create();
+}
+
+void Cascade::Game::DestroyEntity(entt::entity entity)
+{
+  m_entt_registry.destroy(entity);
+}
+
+void Cascade::Game::DestroyAllEntities()
+{
+  m_entt_registry.clear();
 }
 
 void Cascade::Game::EnforceFPS()
