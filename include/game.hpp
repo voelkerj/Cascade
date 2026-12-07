@@ -5,6 +5,7 @@
 #include <typeindex>
 
 #include "scene.hpp"
+#include "system.hpp"
 
 #include "../external/entt/entt.hpp"
 #include "../external/SDL/include/SDL3/SDL.h"
@@ -159,7 +160,7 @@ namespace Cascade
 
     // ECS
     entt::registry m_entt_registry;
-    std::unordered_map<std::type_index, std::unique_ptr<System>> m_systems;
+    std::unordered_map<std::type_index, std::unique_ptr<Cascade::System>> m_systems;
     std::vector<std::type_index> m_system_update_order;
 
     // SDL Stuff

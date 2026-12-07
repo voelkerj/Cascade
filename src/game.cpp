@@ -13,6 +13,9 @@ void Cascade::Game::Run()
   m_base_path = SDL_GetBasePath();
   TTF_Init();
 
+  // Load events first since other systems use it
+  AddSystem<Events>(101);
+  
   // First Systems to run
   AddSystem<Mouse>(-100);
   AddSystem<Keyboard>(-99);
@@ -22,7 +25,6 @@ void Cascade::Game::Run()
   // Gap for user systems
   
   // Last systems to run
-  AddSystem<Events>(101);
   AddSystem<Audio>(102);
   AddSystem<Graphics>(103);
   
