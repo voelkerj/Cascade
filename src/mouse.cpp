@@ -1,4 +1,4 @@
-#include "../include/mouse.hpp"
+ #include "../include/mouse.hpp"
 #include "../include/events.hpp"
 #include "../include/game.hpp"
 
@@ -10,6 +10,15 @@ void Cascade::Mouse::Load()
 }
 void Cascade::Mouse::Update()
 {
+  // Resolve click events from last frame
+  // The assumption is that if we got back here without anything resolving the click(s), 
+  // then some empty space or invalid location not claimed by any system was clicked.
+  // While events are allowed to persist unresolved for multiple frames, clicks are 
+  // generally something that needs to be resolved right away.
+  m_game.GetSystem<Events>()->ResolveEvent("left_click");
+  m_game.GetSystem<Events>()->ResolveEvent("middle_click");
+  m_game.GetSystem<Events>()->ResolveEvent("right_click");
+
   SDL_GetMouseState(&m_mouse_coords[0], &m_mouse_coords[1]);
 
   while (SDL_PollEvent(&m_event))
