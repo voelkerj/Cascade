@@ -6,13 +6,16 @@ void Cascade::Keyboard::Update()
   m_pressed_keys.clear();
   m_released_keys.clear();
 
-  while (SDL_PollEvent(&m_event))
+  SDL_PumpEvents();
+
+  m_event_count = SDL_PeepEvents(m_events, (int)SDL_arraysize(m_events), SDL_GETEVENT, SDL_EVENT_KEY_DOWN, SDL_EVENT_KEY_UP);
+
+  for (int event_idx = 0; event_idx < m_event_count; event_idx++)
   {
-    if (m_event.type == SDL_EVENT_KEY_DOWN || m_event.type == SDL_EVENT_KEY_UP)
-    {
-      HandleKeyboardEvent(m_event);
-    }
+    HandleKeyboardEvent(m_events[event_idx]);
   }
+
+  m_event_count = 0;
 }
 
 void Cascade::Keyboard::HandleKeyboardEvent(SDL_Event event)

@@ -21,13 +21,16 @@ void Cascade::Mouse::Update()
 
   SDL_GetMouseState(&m_mouse_coords[0], &m_mouse_coords[1]);
 
-  while (SDL_PollEvent(&m_event))
+  SDL_PumpEvents();
+
+  m_event_count = SDL_PeepEvents(m_events, (int)SDL_arraysize(m_events), SDL_GETEVENT, SDL_EVENT_MOUSE_BUTTON_DOWN, SDL_EVENT_MOUSE_BUTTON_UP);
+
+  for (int event_idx = 0; event_idx < m_event_count; event_idx++)
   {
-    if (m_event.type == SDL_EVENT_MOUSE_BUTTON_DOWN || m_event.type == SDL_EVENT_MOUSE_BUTTON_UP)
-    {
-      HandleMouseEvent(m_event);
-    }
+    HandleMouseEvent(m_events[event_idx]);
   }
+
+  m_event_count = 0;
 }
 
 void Cascade::Mouse::HandleMouseEvent(SDL_Event event)
@@ -37,50 +40,37 @@ void Cascade::Mouse::HandleMouseEvent(SDL_Event event)
     if (event.button.button == SDL_BUTTON_LEFT)
     {
       m_left_down = true;
-      m_last_down_ticks[0] = SDL_GetTicks();
     }
+
     if (event.button.button == SDL_BUTTON_MIDDLE)
     {
       m_middle_down = true;
-      m_last_down_ticks[1] = SDL_GetTicks();
     }
+
     if (event.button.button == SDL_BUTTON_RIGHT)
     {
       m_right_down = true;
-      m_last_down_ticks[2] = SDL_GetTicks();
     }
   }
 
   if (event.type == SDL_EVENT_MOUSE_BUTTON_UP)
   {
-    m_current_ticks = SDL_GetTicks();
-
     if (event.button.button == SDL_BUTTON_LEFT)
     {
       m_left_down = false;
-
-      if (m_last_down_ticks[0] - m_current_ticks >= m_click_delay[0])
-      {
-        m_game.GetSystem<Events>()->TriggerEvent("left_click");
-      }
+      m_game.GetSystem<Events>()->TriggerEvent("left_click");
     }
+
     if (event.button.button == SDL_BUTTON_MIDDLE)
     {
       m_middle_down = false;
-
-      if (m_last_down_ticks[1] - m_current_ticks >= m_click_delay[1])
-      {
-        m_game.GetSystem<Events>()->TriggerEvent("middle_click");
-      }
+      m_game.GetSystem<Events>()->TriggerEvent("middle_click");      
     }
+
     if (event.button.button == SDL_BUTTON_RIGHT)
     {
       m_right_down = false;
-
-      if (m_last_down_ticks[2] - m_current_ticks >= m_click_delay[2])
-      {
-        m_game.GetSystem<Events>()->TriggerEvent("right_click");
-      }
+      m_game.GetSystem<Events>()->TriggerEvent("right_click");
     }
   }
 }

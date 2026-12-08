@@ -19,7 +19,8 @@ namespace Cascade
     private:
     void HandleMouseEvent(SDL_Event event);
 
-    SDL_Event m_event;
+    SDL_Event m_events[32];
+    int m_event_count{0};
 
     bool m_left_down{false};
     bool m_middle_down{false};
@@ -27,10 +28,9 @@ namespace Cascade
 
     float m_mouse_coords[2]; // SDL coordinate system
 
-    unsigned int m_current_ticks;
-    unsigned int m_last_down_ticks[3]{0, 0, 0}; // [ms], left, middle, right
-    int m_click_delay[3]{1250, 1250, 1250}; // [ms], left, middle, right
-    // unsigned int m_click_cooldown{150};
+    // unsigned int m_current_ticks;
+    // unsigned int m_last_down_ticks[3]{0, 0, 0}; // [ms], left, middle, right
+    // int m_click_delay[3]{1250, 1250, 1250}; // [ms], left, middle, right
   };
 }
 

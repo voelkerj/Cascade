@@ -22,7 +22,8 @@ namespace Cascade
     bool IsHeld(const SDL_Scancode& key);
 
   private:
-    SDL_Event m_event;
+    SDL_Event m_events[32];
+    int m_event_count{0};
 
     std::map<SDL_Scancode, bool> m_pressed_keys;
     std::map<SDL_Scancode, bool> m_released_keys;
