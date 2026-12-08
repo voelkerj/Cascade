@@ -7,7 +7,7 @@
 #include "../include/audio.hpp"
 #include "../include/graphics.hpp"
 
-void Cascade::Game::Run()
+Cascade::Game::Game()
 {
   SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO);
   m_base_path = SDL_GetBasePath();
@@ -27,7 +27,10 @@ void Cascade::Game::Run()
   // Last systems to run
   AddSystem<Audio>(102);
   AddSystem<Graphics>(103);
-  
+}
+
+void Cascade::Game::Run()
+{ 
   while (Continue())
   {
     StartFrame();
@@ -91,6 +94,8 @@ void Cascade::Game::EndFrame()
 
   m_frame_end_ticks = SDL_GetTicks();
   EnforceFPS();
+  
+  SDL_FlushEvents(SDL_EVENT_FIRST, SDL_EVENT_LAST);
 }
 
 entt::entity Cascade::Game::CreateEntity()

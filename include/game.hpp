@@ -16,7 +16,7 @@ namespace Cascade
   class Game
   {
   public:
-    Game() {};
+    Game();
     ~Game() {};
 
     void Run();
