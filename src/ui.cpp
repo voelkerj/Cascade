@@ -17,7 +17,6 @@ void Cascade::UI::Update()
 
     if (MouseWithinUIElement(ui_element, m_game.GetSystem<Graphics>()->GetScreenWidth(), m_game.GetSystem<Graphics>()->GetScreenHeight()))
     {
-      // Hover is true
       ui_element.hover = true;
 
       // Check clicks
@@ -38,7 +37,9 @@ void Cascade::UI::Update()
         ui_element.click_type[2] = true;
         m_game.GetSystem<Events>()->ResolveEvent("right_click");
       }
-    }    
+    } else {
+      ui_element.hover = false;
+    }
   }
 }
 

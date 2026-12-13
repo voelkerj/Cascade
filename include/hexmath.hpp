@@ -238,6 +238,14 @@ namespace HexMath
     // For each obstacle
     for (int hex_idx = 0; hex_idx < obstacles.size(); hex_idx++)
     {
+      // Skip obstacles that are the source or target hex themselves;
+      // the source->target line starts/ends at their centers, so it always
+      // crosses their own perimeter and would falsely block.
+      if (obstacles[hex_idx] == source_hex || obstacles[hex_idx] == target_hex)
+      {
+        continue;
+      }
+
       // For each obstacle corner
       for (int obstacle_corner_idx = 0; obstacle_corner_idx < 6; obstacle_corner_idx++)
       {
