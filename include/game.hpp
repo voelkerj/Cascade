@@ -54,7 +54,13 @@ namespace Cascade
     template <typename T>
     T &GetComponent(entt::entity entity)
     {
-      return m_entt_registry.get<T>(entity);
+      if (EntityHasComponent<T>(entity))
+      {
+        return m_entt_registry.get<T>(entity);
+      }
+
+      std::cerr << "Entity does not have " << typeid(T).name() << "\n";
+      exit(1);
     }
 
     template <typename T>
