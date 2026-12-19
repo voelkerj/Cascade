@@ -24,6 +24,7 @@ namespace Cascade
     bool IsResolved(std::string event_name);
 
     bool EventExists(std::string event_name);
+    bool ExistsAndUnresolved(std::string event_name);
 
     void ResolveIfExists(std::string event_name);
 
