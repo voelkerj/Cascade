@@ -620,7 +620,7 @@ void Cascade::Graphics::LoadFont(std::string font_name, std::string font_path, f
   m_fonts[font_name] = font;
 }
 
-void Cascade::Graphics::WriteText(std::string text, std::string font_name, float position[2], Cascade::Color color, int layer)
+entt::entity Cascade::Graphics::WriteText(std::string text, std::string font_name, float position[2], bool use_WCS, Cascade::Color color, int layer)
 {
   SDL_Surface* text_surface = TTF_RenderText_Blended_Wrapped(m_fonts[font_name].get(), text.c_str(), 0, color.GetColor(), 0);
 
@@ -636,6 +636,7 @@ void Cascade::Graphics::WriteText(std::string text, std::string font_name, float
   text_ui.position[1] = position[1];
   text_ui.size[0] = text_surface->w;
   text_ui.size[1] = text_surface->h;
+  text_ui.use_WCS = use_WCS;
 
   SDL_DestroySurface(text_surface);
 
@@ -645,6 +646,8 @@ void Cascade::Graphics::WriteText(std::string text, std::string font_name, float
   m_game.AddComponent(text_entity, text_ui);
 
   SetLayer(text_entity, layer);
+
+  return text_entity;
 }
 
 std::vector<std::vector<int>> Cascade::Graphics::ReadTileFile(std::string tile_file)

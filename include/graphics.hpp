@@ -86,7 +86,7 @@ namespace Cascade
     void UpdateUIAnimations();
 
     void LoadFont(std::string font_name, std::string font_path, float font_size);
-    void WriteText(std::string text, std::string font_name, float position[2], Cascade::Color color, int layer);
+    entt::entity WriteText(std::string text, std::string font_name, float position[2], bool use_WCS, Cascade::Color color, int layer);
 
     std::vector<std::vector<int>> ReadTileFile(std::string tile_file);
     std::string ExtractTileLayerName(const std::string tile_file);
