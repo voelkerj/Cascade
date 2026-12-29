@@ -1,7 +1,7 @@
 #ifndef HEX_MATH_H
 #define HEX_MATH_H
 
-// Functions adapted from: https://www.redblobgames.com/grids/hexagons/
+// (Most) functions adapted from: https://www.redblobgames.com/grids/hexagons/
 
 #define SQRT_3 1.73205080757
 
@@ -381,6 +381,50 @@ namespace HexMath
 
     std::reverse(path.begin(), path.end());
     return path;
+  }
+
+  // Given a set of hexes, return a list of edges that form the border
+  inline std::vector<std::vector<float>> hex_border(const std::vector<Hex> &hex_list, float hex_size)
+  {
+    std::vector<std::vector<float>> border;
+
+    std::unordered_set<Hex, HexHash> hex_set(hex_list.begin(), hex_list.end()); // used for fast lookup
+
+    Hex neighbor;
+    std::vector<float> center{0, 0};
+    std::vector<float> corner_1{0, 0};
+    std::vector<float> corner_2{0, 0};
+
+    for (const Hex &hex : hex_list)
+    {
+      HEX2WCS(center, hex_size, hex);
+
+      // For each neighbor
+      for (int direction = 0; direction < 6; direction++)
+      {
+        neighbor = Hex(hex[0] + axial_direction_vectors[direction][0], hex[1] + axial_direction_vectors[direction][1]);
+
+        // if neighbor in hex_set, this is not a border edge, continue
+        if (hex_set.find(neighbor) != hex_set.end())
+        {
+          continue;
+        }
+
+        // Get edge corners, add to border
+        hex_corner_WCS(corner_1, center, hex_size, direction);
+
+        if (direction < 6)
+        {
+          hex_corner_WCS(corner_2, center, hex_size, direction + 1);
+        }
+        else
+        {
+          hex_corner_WCS(corner_2, center, hex_size, 0);
+        }
+        border.push_back({corner_1[0], corner_1[1], corner_2[0], corner_2[1]});
+      }
+    }
+    return border;
   }
 };
 
