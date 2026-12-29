@@ -84,8 +84,7 @@ namespace Cascade
     std::string animation_name; // string to look up the Animation
     int frame_idx{0};
     uint32_t prev_update_ticks{0};
-    bool enable_tint{false};
-    Cascade::Color color{0, 0, 0, 0};
+    Cascade::Color color{255, 255, 255, 255};
     int current_animation_end_behavior{0}; // 0 = loop, 1 = once
     std::string default_animation_name;
     SDL_FRect destination_rect;

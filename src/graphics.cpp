@@ -267,7 +267,6 @@ void Cascade::Graphics::SortDrawingLayers()
 void Cascade::Graphics::SetColor(entt::entity entity, Cascade::Color color)
 {
   Cascade::DrawingState& drawing_state = m_game.GetRegistry().get<Cascade::DrawingState>(entity);
-  drawing_state.enable_tint = true;
   drawing_state.color = color;
 }
 
@@ -310,7 +309,10 @@ void Cascade::Graphics::ResetFlipVertical(entt::entity entity)
 void Cascade::Graphics::ResetColor(entt::entity entity)
 {
   Cascade::DrawingState& drawing_state = m_game.GetRegistry().get<Cascade::DrawingState>(entity);
-  drawing_state.enable_tint = false;
+  drawing_state.color.SetRed(255);
+  drawing_state.color.SetGreen(255);
+  drawing_state.color.SetBlue(255);
+  drawing_state.color.SetAlpha(255);
 }
 
 // World Coordinate System (WCS)
@@ -468,10 +470,8 @@ void Cascade::Graphics::DrawEntities()
   {
     clipping_rect = m_animations[drawing_state.animation_name].frames[drawing_state.frame_idx]; 
 
-    if (drawing_state.enable_tint)
-    {
-      SDL_SetTextureColorMod(m_sprite_sheets[m_animations[drawing_state.animation_name].sprite_sheet], drawing_state.color.GetColor().r, drawing_state.color.GetColor().g, drawing_state.color.GetColor().b);
-    }
+    SDL_SetTextureColorMod(m_sprite_sheets[m_animations[drawing_state.animation_name].sprite_sheet], drawing_state.color.GetColor().r, drawing_state.color.GetColor().g, drawing_state.color.GetColor().b);
+    SDL_SetTextureAlphaMod(m_sprite_sheets[m_animations[drawing_state.animation_name].sprite_sheet], drawing_state.color.GetColor().a);
 
     SDL_RenderTextureRotated(m_renderer, m_sprite_sheets[m_animations[drawing_state.animation_name].sprite_sheet], &clipping_rect, &drawing_state.destination_rect,
                              drawing_state.angle, NULL, drawing_state.flip);
