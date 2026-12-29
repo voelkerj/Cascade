@@ -2,6 +2,7 @@
 #define CASCADE_COMPONENTS_H
 
 #include <iostream>
+#include <string>
 
 #include "cascade_math.hpp"
 
@@ -30,6 +31,46 @@ namespace Cascade
       SetGreen(green);
       SetBlue(blue);
       SetAlpha(alpha);
+    };
+
+    Color(std::string hex_code)
+    {
+      if (hex_code.empty() || (hex_code.length() != 7 && hex_code.length() != 9))
+      {
+        std::cerr << "Bad hex color format. Must look like \"#rrggbbaa\" or \"#rrggbb\"\n";
+        exit(1);
+      }
+
+      if (hex_code.length() == 7)
+      {
+        hex_code = hex_code + "FF";
+      }
+
+      // Hex pair to int: (1st digit x 16) + 2nd digit
+      // A = 10, B = 11, C = 12, D = 13, E = 14, F = 15
+      uint8_t result;
+      for (int pair_idx = 0; pair_idx < 4; pair_idx++)
+      {
+        std::string hex_pair = hex_code.substr(pair_idx * 2 + 1, 2);
+        std::from_chars(hex_pair.data(), hex_pair.data() + 2, result, 16);
+
+        if (pair_idx == 0)
+        {
+          SetRed(result);
+        }
+        if (pair_idx == 1)
+        {
+          SetGreen(result);
+        }
+        if (pair_idx == 2)
+        {
+          SetBlue(result);
+        }
+        if (pair_idx == 3)
+        {
+          SetAlpha(result);
+        }
+      }
     };
 
     void SetRed(Uint8 red)

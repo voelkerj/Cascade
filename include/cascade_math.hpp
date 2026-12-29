@@ -3,7 +3,6 @@
 
 #include <random>
 #define _USE_MATH_DEFINES
-#include <cmath>
 #include <chrono>
 
 namespace Cascade
