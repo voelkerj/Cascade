@@ -60,6 +60,7 @@ namespace Cascade
     void SortDrawingLayers();
 
     void SetColor(entt::entity entity, Cascade::Color color);
+    Cascade::Color GetColor(entt::entity entity);
     void ResetColor(entt::entity entity);
 
     void FlipHorizontal(entt::entity entity);

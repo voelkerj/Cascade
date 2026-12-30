@@ -270,6 +270,21 @@ void Cascade::Graphics::SetColor(entt::entity entity, Cascade::Color color)
   drawing_state.color = color;
 }
 
+Cascade::Color Cascade::Graphics::GetColor(entt::entity entity)
+{
+  Cascade::DrawingState& drawing_state = m_game.GetRegistry().get<Cascade::DrawingState>(entity);
+  return drawing_state.color;
+}
+
+void Cascade::Graphics::ResetColor(entt::entity entity)
+{
+  Cascade::DrawingState& drawing_state = m_game.GetRegistry().get<Cascade::DrawingState>(entity);
+  drawing_state.color.SetRed(255);
+  drawing_state.color.SetGreen(255);
+  drawing_state.color.SetBlue(255);
+  drawing_state.color.SetAlpha(255);
+}
+
 void Cascade::Graphics::FlipHorizontal(entt::entity entity)
 {
   Cascade::DrawingState& drawing_state = m_game.GetRegistry().get<Cascade::DrawingState>(entity);
@@ -304,15 +319,6 @@ void Cascade::Graphics::ResetFlipVertical(entt::entity entity)
     drawing_state.flip = SDL_FLIP_NONE;
   if (drawing_state.flip == SDL_FLIP_HORIZONTAL_AND_VERTICAL)
     drawing_state.flip = SDL_FLIP_HORIZONTAL;
-}
-
-void Cascade::Graphics::ResetColor(entt::entity entity)
-{
-  Cascade::DrawingState& drawing_state = m_game.GetRegistry().get<Cascade::DrawingState>(entity);
-  drawing_state.color.SetRed(255);
-  drawing_state.color.SetGreen(255);
-  drawing_state.color.SetBlue(255);
-  drawing_state.color.SetAlpha(255);
 }
 
 // World Coordinate System (WCS)
